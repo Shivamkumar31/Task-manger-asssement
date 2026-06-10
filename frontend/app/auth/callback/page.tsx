@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef } from "react";
+
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import api from "@/lib/api";
-export const dynamic = "force-dynamic";
 
-export default function AuthCallback() {
+function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
@@ -13,18 +13,23 @@ export default function AuthCallback() {
 
   useEffect(() => {
     const code = searchParams.get("code");
+
     if (!code || called.current) return;
+
     called.current = true;
 
     const redirectUri = `${window.location.origin}/auth/callback`;
 
-    api.post("/api/auth/google", { code, redirect_uri: redirectUri })
+    api
+      .post("/api/auth/google", {
+        code,
+        redirect_uri: redirectUri,
+      })
       .then(({ data }) => {
         login(data.token, data.user);
         router.replace("/dashboard");
       })
-      .catch((err) => {
-        console.error("OAuth error:", err);
+      .catch(() => {
         router.replace("/login?error=oauth_failed");
       });
   }, [searchParams, login, router]);
@@ -32,7 +37,15 @@ export default function AuthCallback() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">
       <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-      <p className="text-gray-500 text-sm font-medium">Signing you in…</p>
+      <p>Signing you in...</p>
     </div>
+  );
+}
+
+export default function AuthCallback() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AuthCallbackContent />
+    </Suspense>
   );
 }
