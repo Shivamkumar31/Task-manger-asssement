@@ -13,7 +13,7 @@ def create_app():
         app,
         origins=[
             "http://localhost:3000",
-            "https://task-manger-asssement-wd7e.vercel.app/login"
+            "https://task-manger-asssement-wd7e.vercel.app"
         ],
         supports_credentials=True
     )
@@ -26,5 +26,8 @@ def create_app():
 
 app = create_app()
 
+import os
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
