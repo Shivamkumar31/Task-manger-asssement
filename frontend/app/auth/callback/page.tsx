@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import api from "@/lib/api";
+export const dynamic = "force-dynamic";
 
 export default function AuthCallback() {
   const router = useRouter();
