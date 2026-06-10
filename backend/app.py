@@ -9,7 +9,14 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    CORS(app, origins=["http://localhost:3000"], supports_credentials=True)
+    CORS(
+        app,
+        origins=[
+            "http://localhost:3000",
+            "https://task-manger-asssement-wd7e.vercel.app/login"
+        ],
+        supports_credentials=True
+    )
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(tasks_bp, url_prefix="/api/tasks")
@@ -17,6 +24,7 @@ def create_app():
 
     return app
 
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
     app.run(debug=True, port=5000)
